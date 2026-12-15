@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Apteki — Pani Grażynka</title>
+    <meta name="description" content="Lista aptek DOZ w mieście z godzinami otwarcia, pokazywana w czacie." />
+    <link rel="stylesheet" href="../assets/aid.css" />
+  </head>
+  <body>
+    <main id="app" aria-live="polite"></main>
+    <script type="module">
+      import { mountAid, esc, mapsUrl, plural } from '../assets/aid.js'
+
+      // Payload: { mode: "browse" | "choose", city, pharmacies: [{ id, name, street, postal, city, phone,
+      //   accepts, hours: { mo, tu, we, th, fr, sa, su } }] } — hours "HH:MM-HH:MM" or null (closed).
+      const DAY_KEYS = ['su', 'mo', 'tu', 'we', 'th', 'fr', 'sa']
+
+      function warsawNow() {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/Warsaw',
+          weekday: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        }).formatToParts(new Date())
+        const get = (type) => parts.find((p) => p.type === type).value
+        const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'))
+        return { day: DAY_KEYS[weekday], minutes: Number(get('hour')) * 60 + Number(get('minute')) }
+      }
+
+      function toMinutes(hhmm) {
+        const [h, m] = hhmm.split(':').map(Number)
+        return h * 60 + m
+      }
+
+      function openState(hours) {
+        const now = warsawNow()
+        const today = (hours || {})[now.day]
+        if (!today) return ['Dziś nieczynne', 'bad']
+        const [from, to] = today.split('-')
+        if (now.minutes < toMinutes(from)) return [`Otwarte od ${from}`, 'warn']
+        if (now.minutes >= toMinutes(to)) return ['Już zamknięte', 'bad']
+        return [`Otwarte do ${to}`, 'ok']
+      }
+
+      function weekLine(hours) {
+        const h = hours || {}
+        const fmt = (v) => v || 'nieczynne'
+        return `pn–pt ${fmt(h.mo)} · sob ${fmt(h.sa)} · nd ${fmt(h.su)}`
+      }
+
+      function pharmacyItem(p, mode) {
+        const [openLabel, tone] = openState(p.hours)
+        const notAccepting = p.accepts ? '' : '<span class="badge bad">Nie przyjmuje zamówień</span>'
+        const choose =
+          mode === 'choose' && p.accepts
+            ? `<button class="btn primary" type="button" data-say="Wybieram ${esc(p.name)}">Odbiorę tutaj</button>`
+            : ''
+        return `<li>
+          <div class="item-title"><span>${esc(p.name)}</span><span class="badge ${tone}">${esc(openLabel)}</span></div>
+          <div class="muted small">${esc(p.street)}, ${esc(p.postal)} ${esc(p.city)}</div>
+          <div class="muted small">${esc(weekLine(p.hours))}</div>
+          <div class="small" style="margin-top:6px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+            <a href="${mapsUrl(p.name, p.street, p.city)}" target="_blank" rel="noopener">🗺️ Mapa</a>
+            <a href="tel:${esc(String(p.phone).replace(/\s/g, ''))}">📞 ${esc(p.phone)}</a>
+            ${notAccepting}
+          </div>
+          ${choose ? `<div style="margin-top:8px;display:flex">${choose}</div>` : ''}
+        </li>`
+      }
+
+      mountAid((d) => {
+        const list = d.pharmacies || []
+        const title = d.mode === 'choose' ? 'Gdzie odbierzesz zamówienie?' : `Apteki DOZ: ${esc(d.city || 'wszystkie miasta')}`
+        return `<article class="card">
+          <header class="card-head"><p class="eyebrow">Kosmiczny radar apteczny 🛰️</p><h2>${title}</h2>
+            <p class="sub">${list.length} ${plural(list.length, 'apteka', 'apteki', 'aptek')} w zasięgu radaru</p></header>
+          <ul class="list" data-say-group>${list.map((p) => pharmacyItem(p, d.mode)).join('')}</ul>
+        </article>`
+      })
+    </script>
+  </body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dostępność leku — Pani Grażynka</title>
+    <meta name="description" content="Karta produktu z dostępnością w aptekach DOZ, pokazywana w czacie." />
+    <link rel="stylesheet" href="../assets/aid.css" />
+  </head>
+  <body>
+    <main id="app" aria-live="polite"></main>
+    <script type="module">
+      import { mountAid, esc, formatPrice, plural } from '../assets/aid.js'
+
+      // Payload: { name, pkg, price, rx, form, substance, city, canOrder,
+      //   stock: [{ name, street, city, qty }] } — stock is empty when nothing is available.
+      function stockItem(s, maxQty) {
+        const width = Math.max(8, Math.round((s.qty / maxQty) * 100))
+        const level = s.qty <= 3 ? '<span class="badge warn">Ostatnie sztuki</span>' : '<span class="badge ok">Dostępny</span>'
+        return `<li>
+          <div class="item-title"><span>${esc(s.name)}</span>${level}</div>
+          <div class="muted small">${esc(s.street)}, ${esc(s.city)} · ${esc(s.qty)} ${plural(s.qty, 'sztuka', 'sztuki', 'sztuk')}</div>
+          <div class="stock-bar" aria-hidden="true"><span style="width:${width}%"></span></div>
+        </li>`
+      }
+
+      mountAid((d) => {
+        const stock = d.stock || []
+        const maxQty = Math.max(1, ...stock.map((s) => s.qty))
+        const rx = d.rx ? '<span class="badge rx">Na receptę</span>' : '<span class="badge ok">Bez recepty</span>'
+        const where = d.city ? ` w mieście ${esc(d.city)}` : ''
+        const body = stock.length
+          ? `<ul class="list">${stock.map((s) => stockItem(s, maxQty)).join('')}</ul>`
+          : `<div class="card-body"><p class="stamp">🌑 Ten lek zniknął z radaru${where}. Merkury w retrogradacji — sprawdź za kilka dni albo zapytaj o inne miasto.</p></div>`
+        const rxNote = d.rx && stock.length ? '<p class="stamp">📜 Do zamówienia potrzebny będzie kod e-recepty i PESEL.</p>' : ''
+        const order =
+          stock.length && d.canOrder
+            ? `<div class="actions" data-say-group>
+                 <button class="btn primary" type="button" data-say="Chcę zamówić ${esc(d.name)}">Zamów z odbiorem</button></div>`
+            : ''
+        return `<article class="card">
+          <header class="card-head"><p class="eyebrow">Wyrocznia dostępności 🔮</p><h2>${esc(d.name)}</h2>
+            <p class="sub">${esc([d.pkg, d.form].filter(Boolean).join(' · '))}</p></header>
+          <div class="card-body">
+            <div class="row"><span>${rx}</span><span class="value total">${formatPrice(d.price)}</span></div>
+            <div class="row"><span class="label">Substancja czynna</span><span class="value">${esc(d.substance)}</span></div>
+            <div class="row"><span class="label">Dostępny${where}</span><span class="value">${stock.length} ${plural(stock.length, 'apteka', 'apteki', 'aptek')}</span></div>
+            ${rxNote}
+          </div>
+          ${body}
+          ${order}
+        </article>`
+      })
+    </script>
+  </body>
+</html>

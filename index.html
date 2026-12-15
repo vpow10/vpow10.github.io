@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Apteka DOZ — zamów z odbiorem, zapytaj Panią Grażynkę</title>
+    <meta name="description" content="Demo: Pani Grażynka, farmaceutka AI z innego wymiaru, w widżecie Zowie na stronie apteki." />
+    <link rel="icon" href="assets/grazynka.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Przejdź do treści</a>
+    <header class="topbar">
+      <span class="logo">💊 Apteka DOZ <small>demo</small></span>
+      <nav aria-label="Wersja demo">
+        <a href="index.html" aria-current="page">Widżet</a>
+        <a href="embedded.html">Czat w stronie</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Farmaceutka AI z innego wymiaru</p>
+          <h1>Zamów leki z odbiorem.<br />Pani Grażynka już wie, czego szukasz.</h1>
+          <p class="lead">Sprawdzi dostępność, znajdzie aptekę, złoży i anuluje zamówienie — na czacie albo głosem. Kot Ibuprofen nadzoruje.</p>
+          <div class="cta-row">
+            <button class="btn primary" type="button" data-ask="Dzień dobry! W czym może mi Pani pomóc?">💬 Porozmawiaj z Panią Grażynką</button>
+            <button class="btn ghost" type="button" data-voice>🎙️ Porozmawiaj głosem</button>
+          </div>
+        </div>
+        <img class="hero-orb" src="assets/grazynka.svg" alt="Pani Grażynka z kryształową kulą" width="220" height="220" />
+      </section>
+
+      <section aria-labelledby="quick-title">
+        <h2 id="quick-title">Na skróty</h2>
+        <div class="tiles">
+          <button class="tile" type="button" data-ask="Czy jest dostępny Otrivin 0,1% w Warszawie?">🔮 <strong>Czy lek jest dostępny?</strong><span>Otrivin w Warszawie</span></button>
+          <button class="tile" type="button" data-ask="Jakie apteki macie w Krakowie?">🛰️ <strong>Znajdź aptekę</strong><span>Kraków, z godzinami otwarcia</span></button>
+          <button class="tile" type="button" data-ask="Chcę zamówić Amotaks 1 g z odbiorem w Warszawie">🧺 <strong>Zamów z odbiorem</strong><span>Lek na receptę, płatność w aptece</span></button>
+          <button class="tile" type="button" data-ask="Jaki jest status mojego zamówienia?">📦 <strong>Status zamówienia</strong><span>Numer ZAM-… z maila</span></button>
+          <button class="tile" type="button" data-ask="Chcę anulować zamówienie">✋ <strong>Anuluj zamówienie</strong><span>Zwrot lub brak opłaty</span></button>
+        </div>
+      </section>
+
+      <section class="live" aria-labelledby="live-title">
+        <h2 id="live-title">Twoje zamówienia <small>(na żywo z czatu)</small></h2>
+        <p id="live-orders-empty" class="muted">Gdy złożysz, sprawdzisz albo anulujesz zamówienie w czacie, pojawi się tutaj — strona słucha zdarzeń wysyłanych przez procesy agenta.</p>
+        <ul id="live-orders" class="orders"></ul>
+      </section>
+    </main>
+
+    <footer class="footer">Demo warsztatowe Zowie. Dane testowe: jan.testowy@example.com, ZAM-20261215-0101…0106.</footer>
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+    <script type="module">
+      import { BRANDING, INSTANCE_ID, listenToProcessEvents, loadZowie, toast } from './assets/site.js'
+
+      function ask(text) {
+        const widget = window.ZowieWidget
+        if (!widget) return toast('Czat jeszcze się wczytuje…')
+        if (widget.getConversationId()) {
+          widget.open()
+          widget.sendMessage(text)
+        } else {
+          widget.startChat(undefined, text)
+        }
+      }
+
+      document.querySelectorAll('[data-ask]').forEach((b) => b.addEventListener('click', () => ask(b.dataset.ask)))
+      document.querySelector('[data-voice]').addEventListener('click', () =>
+        window.ZowieWidget?.startChat(undefined, undefined, { conversationMode: 'voice' })
+      )
+
+      loadZowie('chat-widget/zowie-widget-entry.js', () => {
+        listenToProcessEvents(window.ZowieWidget)
+        window.ZowieWidget.init(INSTANCE_ID, {
+          ...BRANDING,
+          ctaColor: '#e85a0c',
+          ctaImageUrls: {
+            open: new URL('assets/launcher-open.svg', document.baseURI).href,
+            close: new URL('assets/launcher-close.svg', document.baseURI).href,
+          },
+          onLoaded() {
+            window.ZowieWidget.showCTA({
+              desktop: { header: 'Kryształowa kula drży… 🔮', text: 'Zapytaj o lek, aptekę albo zamówienie', displayMode: 'always' },
+              mobile: { lines: ['Pani Grażynka widzi Twoją receptę 🔮'], position: 'top' },
+            })
+          },
+        })
+      })
+    </script>
+  </body>
+</html>

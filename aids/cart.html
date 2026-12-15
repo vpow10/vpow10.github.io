@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Podsumowanie zamówienia — Pani Grażynka</title>
+    <meta name="description" content="Podsumowanie koszyka przed złożeniem zamówienia, pokazywane w czacie." />
+    <link rel="stylesheet" href="../assets/aid.css" />
+  </head>
+  <body>
+    <main id="app" aria-live="polite"></main>
+    <script type="module">
+      import { mountAid, esc, formatPrice } from '../assets/aid.js'
+
+      // Payload: { items: [{ n, q, p, rx }], total, rx, pharmacy: { name, street, city },
+      //   customer: { name, email, phone } }. Never put the e-prescription code or PESEL in it.
+      mountAid((d) => {
+        const items = (d.items || [])
+          .map((i) => {
+            const rx = i.rx ? ' <span class="badge rx">Rx</span>' : ''
+            return `<div class="row"><span>${esc(i.q)}× ${esc(i.n)}${rx}</span><span class="value">${formatPrice(i.p * i.q)}</span></div>`
+          })
+          .join('')
+        const ph = d.pharmacy || {}
+        const c = d.customer || {}
+        const rx = d.rx ? '<p class="stamp">📜 Dane e-recepty przyjęte (nie pokazuję ich ze względów bezpieczeństwa).</p>' : ''
+        return `<article class="card">
+          <header class="card-head"><p class="eyebrow">Ostatnie spojrzenie w kulę</p><h2>Podsumowanie zamówienia</h2>
+            <p class="sub">Płatność przy odbiorze w aptece</p></header>
+          <div class="card-body">
+            ${items}
+            <div class="row total"><span>Razem</span><span class="value">${formatPrice(d.total)}</span></div>
+            <div class="row"><span class="label">Odbiór</span><span class="value">${esc(ph.name)}<br /><span class="small muted">${esc(ph.street)}, ${esc(ph.city)}</span></span></div>
+            <div class="row"><span class="label">Odbiorca</span><span class="value">${esc(c.name)}<br /><span class="small muted">${esc(c.email)} · ${esc(c.phone)}</span></span></div>
+            ${rx}
+          </div>
+          <div class="actions" data-say-group>
+            <button class="btn primary" type="button" data-say="Tak, zamawiam">Tak, zamawiam</button>
+            <button class="btn" type="button" data-say="Nie, rezygnuję">Nie, rezygnuję</button>
+          </div>
+        </article>`
+      })
+    </script>
+  </body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zamówienie — Pani Grażynka</title>
+    <meta name="description" content="Karta zamówienia z odbiorem w aptece, pokazywana w czacie." />
+    <link rel="stylesheet" href="../assets/aid.css" />
+  </head>
+  <body>
+    <main id="app" aria-live="polite"></main>
+    <script type="module">
+      import { mountAid, esc, formatPrice, mapsUrl } from '../assets/aid.js'
+
+      // Payload: { mode: "status" | "confirmCancel" | "placed" | "cancelled", id, status, items: [{ n, q, p }],
+      //   total, payMethod, payStatus, pharmacy: { name, street, city, phone }, deadline }
+      const STEPS = [
+        ['NEW', 'Przyjęte'],
+        ['CONFIRMED', 'Potwierdzone'],
+        ['READY_FOR_PICKUP', 'Do odbioru'],
+        ['PICKED_UP', 'Odebrane'],
+      ]
+      const STATUS = {
+        NEW: ['Nowe', 'warn'],
+        CONFIRMED: ['Potwierdzone przez aptekę', 'ok'],
+        READY_FOR_PICKUP: ['Gotowe do odbioru', 'ok'],
+        PICKED_UP: ['Odebrane', 'ok'],
+        CANCELLED: ['Anulowane', 'bad'],
+        REJECTED: ['Odrzucone przez aptekę', 'bad'],
+        EXPIRED: ['Wygasło — nieodebrane', 'bad'],
+      }
+      const HEADINGS = {
+        status: ['Kryształowa kula pokazuje', 'Twoje zamówienie'],
+        confirmCancel: ['Na pewno anulować?', 'To zamówienie zniknie'],
+        placed: ['Zamówienie złożone ✨', 'Kot Ibuprofen już pilnuje paczki'],
+        cancelled: ['Anulowano', 'Gwiazdy przyjęły rezygnację'],
+      }
+      const CANCELLABLE = ['NEW', 'CONFIRMED', 'READY_FOR_PICKUP']
+
+      function timeline(status) {
+        const index = STEPS.findIndex(([code]) => code === status)
+        if (index === -1) return ''
+        const steps = STEPS.map(([code, label], i) => {
+          const cls = i < index ? 'done' : i === index ? 'done current' : ''
+          return `<li class="${cls}">${label}</li>`
+        })
+        return `<ol class="timeline" aria-label="Postęp zamówienia">${steps.join('')}</ol>`
+      }
+
+      function formatDeadline(iso) {
+        const date = new Date(iso)
+        if (Number.isNaN(date.getTime())) return iso
+        return date.toLocaleString('pl-PL', { timeZone: 'Europe/Warsaw', dateStyle: 'short', timeStyle: 'short' })
+      }
+
+      function paymentText(d) {
+        if (d.payStatus === 'REFUNDED') return 'Zwrot pieniędzy w drodze'
+        if (d.payStatus === 'VOID') return 'Nic nie zostało pobrane'
+        if (d.payStatus === 'PAID') return 'Opłacone online'
+        return 'Płatność przy odbiorze'
+      }
+
+      function actions(d) {
+        if (d.mode === 'confirmCancel') {
+          return `<div class="actions" data-say-group>
+            <button class="btn primary" type="button" data-say="Tak, anuluj">Tak, anuluj</button>
+            <button class="btn" type="button" data-say="Nie, zostawiam">Nie, zostawiam</button></div>`
+        }
+        if (d.mode === 'status' && CANCELLABLE.includes(d.status)) {
+          return `<div class="actions" data-say-group>
+            <button class="btn" type="button" data-say="Chcę anulować zamówienie ${esc(d.id)}">Anuluj zamówienie</button></div>`
+        }
+        return ''
+      }
+
+      mountAid((d) => {
+        const [eyebrow, title] = HEADINGS[d.mode] || HEADINGS.status
+        const [label, tone] = STATUS[d.status] || [d.status, 'warn']
+        const items = (d.items || [])
+          .map((i) => `<div class="row"><span>${esc(i.q)}× ${esc(i.n)}</span><span class="value">${formatPrice(i.p * i.q)}</span></div>`)
+          .join('')
+        const ph = d.pharmacy || {}
+        const deadline = d.deadline ? `<div class="row"><span class="label">Odbiór do</span><span class="value">${esc(formatDeadline(d.deadline))}</span></div>` : ''
+        const stamp =
+          d.mode === 'cancelled'
+            ? `<p class="stamp">${d.payStatus === 'REFUNDED' ? '💸 Pieniądze wrócą na Twoje konto.' : '🧾 Nic nie zostało pobrane — sprawa zamknięta.'}</p>`
+            : ''
+        return `<article class="card">
+          <header class="card-head"><p class="eyebrow">${esc(eyebrow)}</p><h2>${esc(d.id)}</h2><p class="sub">${esc(title)}</p></header>
+          <div class="card-body">
+            <p><span class="badge ${tone}">${esc(label)}</span></p>
+            ${timeline(d.status)}
+            ${items}
+            <div class="row total"><span>Razem</span><span class="value">${formatPrice(d.total)}</span></div>
+            <div class="row"><span class="label">Płatność</span><span class="value">${esc(paymentText(d))}</span></div>
+            ${deadline}
+            <div class="row"><span class="label">Apteka</span><span class="value">${esc(ph.name)}<br />
+              <a class="small" href="${mapsUrl(ph.name, ph.street, ph.city)}" target="_blank" rel="noopener">${esc(ph.street)}, ${esc(ph.city)}</a></span></div>
+            ${stamp}
+          </div>
+          ${actions(d)}
+        </article>`
+      })
+    </script>
+  </body>
+</html>

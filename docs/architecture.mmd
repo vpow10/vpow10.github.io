@@ -1,0 +1,8 @@
+flowchart LR
+  customer([Customer]) --> page[index.html / embedded.html<br/>Zowie Widget or Embedded SDK]
+  page <--> zowie[Zowie AI agent<br/>dream-team-pro]
+  zowie -- FUNCTION blocks --> api[(doz.pl orders API<br/>ngrok)]
+  zowie -- CODE block: GET data --> api
+  zowie -- "ui.showVisualAid(aids/*.html?data=…)" --> aid[Visual aid iframe<br/>order / pharmacies / product / cart]
+  aid -- "postMessage: visualAidResize,<br/>visualAidSendMessage" --> zowie
+  zowie -- "ui.sendEvent(orderPlaced, …)" --> page

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gabinet Pani Grażynki — czat w stronie apteki</title>
+    <meta name="description" content="Demo: czat Zowie Embedded osadzony w stronie apteki, z kartami wizualnymi i zdarzeniami." />
+    <link rel="icon" href="assets/grazynka.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Przejdź do treści</a>
+    <header class="topbar">
+      <span class="logo">💊 Apteka DOZ <small>demo</small></span>
+      <nav aria-label="Wersja demo">
+        <a href="index.html">Widżet</a>
+        <a href="embedded.html" aria-current="page">Czat w stronie</a>
+      </nav>
+    </header>
+
+    <main id="main" class="split">
+      <aside class="side">
+        <p class="eyebrow">Gabinet wróżb farmaceutycznych</p>
+        <h1>Pani Grażynka przyjmuje</h1>
+        <p class="lead">Czat jest częścią strony. Karty z dostępnością, aptekami i zamówieniami pojawiają się prosto w rozmowie.</p>
+        <h2>Zapytaj na przykład</h2>
+        <div class="chips">
+          <button class="chip" type="button" data-ask="Czy macie Amotaks 1 g w Warszawie?">Amotaks w Warszawie?</button>
+          <button class="chip" type="button" data-ask="Czy apteka DOZ w Gdańsku jest otwarta w niedzielę?">Gdańsk w niedzielę?</button>
+          <button class="chip" type="button" data-ask="Jaki jest status zamówienia ZAM-20261215-0106? Mail: anna.przykladowa@example.com">Status ZAM-…0106</button>
+          <button class="chip" type="button" data-ask="Chcę anulować zamówienie ZAM-20261215-0102, mail jan.testowy@example.com">Anuluj ZAM-…0102</button>
+        </div>
+        <section class="live" aria-labelledby="live-title">
+          <h2 id="live-title">Twoje zamówienia <small>(na żywo z czatu)</small></h2>
+          <p id="live-orders-empty" class="muted">Jeszcze nic — kula czeka.</p>
+          <ul id="live-orders" class="orders"></ul>
+        </section>
+      </aside>
+      <section class="chat-frame" aria-label="Czat z Panią Grażynką">
+        <div id="zowie-embedded"></div>
+      </section>
+    </main>
+
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+    <script type="module">
+      import { BRANDING, INSTANCE_ID, listenToProcessEvents, loadZowie, toast } from './assets/site.js'
+
+      document.querySelectorAll('[data-ask]').forEach((b) =>
+        b.addEventListener('click', () => {
+          if (!window.ZowieEmbedded) return toast('Czat jeszcze się wczytuje…')
+          window.ZowieEmbedded.sendMessage(b.dataset.ask)
+        })
+      )
+
+      loadZowie('chat-embedded/zowie-embedded-entry.js', () => {
+        listenToProcessEvents(window.ZowieEmbedded)
+        window.ZowieEmbedded.init(INSTANCE_ID, 'zowie-embedded', {
+          ...BRANDING,
+          headerVisible: true,
+          allowEndChat: true,
+          styles: {
+            chat: { borderRadius: '18px', border: '1px solid #e7e1f0', background: '#fbf9ff' },
+            messageComposer: { borderRadius: '14px' },
+            userMessage: { borderRadius: '16px 16px 4px 16px' },
+            humanAgentMessage: { borderRadius: '16px 16px 16px 4px' },
+          },
+        })
+      })
+    </script>
+  </body>
+</html>

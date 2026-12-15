@@ -1,0 +1,323 @@
+/* Pani Grażynka visual aids — "mystic pharmacy" cards rendered inside the Zowie chat. */
+
+:root {
+  --ink: #1f1633;
+  --muted: #5d5470;
+  --night: #2d1b4e;
+  --night-2: #4a2d7a;
+  --gold: #f5c46b;
+  --brand: #e85a0c;
+  --ok: #17784a;
+  --ok-bg: #e3f6ec;
+  --warn: #8a5300;
+  --warn-bg: #fff1d6;
+  --bad: #b3261e;
+  --bad-bg: #fde7e6;
+  --line: #e7e1f0;
+  --card: #ffffff;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 14px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+#app {
+  position: relative;
+  max-width: 380px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgb(45 27 78 / 12%);
+}
+
+.card + .card {
+  margin-top: 10px;
+}
+
+.card-head {
+  padding: 12px 14px;
+  background: linear-gradient(135deg, var(--night), var(--night-2));
+  color: #fff;
+}
+
+.card-head .eyebrow {
+  margin: 0 0 2px;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.card-head h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.card-head .sub {
+  margin: 2px 0 0;
+  opacity: 0.85;
+  font-size: 12px;
+}
+
+.card-body {
+  padding: 12px 14px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.row .label {
+  color: var(--muted);
+}
+
+.row .value {
+  font-weight: 600;
+  text-align: right;
+}
+
+.total {
+  font-size: 16px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 12px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.badge.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.badge.bad {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+.badge.rx {
+  background: #ece4ff;
+  color: var(--night-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 14px 14px;
+}
+
+.btn {
+  flex: 1 1 auto;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--night-2);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--night-2);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn.primary {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+
+.btn:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn.is-chosen {
+  opacity: 1;
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+a {
+  color: var(--night-2);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.list > li:first-child {
+  border-top: 0;
+}
+
+.item-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.stock-bar {
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.stock-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--brand));
+}
+
+.timeline {
+  display: flex;
+  margin: 4px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  flex: 1;
+  position: relative;
+  padding-top: 18px;
+  color: var(--muted);
+  font-size: 10.5px;
+  text-align: center;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.timeline li::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: calc(50% + 7px);
+  width: calc(100% - 14px);
+  height: 2px;
+  background: var(--line);
+}
+
+.timeline li:last-child::after {
+  display: none;
+}
+
+.timeline li.done {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.timeline li.done::before {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+
+.timeline li.done::after {
+  background: var(--ok);
+}
+
+.timeline li.current::before {
+  border-color: var(--brand);
+  background: var(--brand);
+  box-shadow: 0 0 0 4px rgb(232 90 12 / 20%);
+}
+
+.stamp {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--gold);
+  border-radius: 6px;
+  background: #faf6ff;
+  font-size: 12px;
+}
+
+.hello-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 85%);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Hello (voice) shows the aid large and on its own: bigger type, no hover-only cues. */
+.surface-hello #app {
+  max-width: none;
+}
+
+.surface-hello body,
+body.surface-hello {
+  font-size: 16px;
+}
+
+.surface-hello .card-head h2 {
+  font-size: 20px;
+}
